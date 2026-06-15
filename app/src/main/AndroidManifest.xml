@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"
@@ -11,25 +15,25 @@
             android:name="ui.ReportesActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name="ui.NecesidadesActivity"
+            android:name="ui.MapaCercanoActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name="ui.CapacitacionesActivity"
+            android:name="ui.ParqueosActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name="ui.UnidadesActivity"
+            android:name="ui.EstablecimientosActivity"
             android:screenOrientation="portrait" />
         <activity
             android:name="ui.UsuariosActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name="ui.AprobacionesActivity"
+            android:name="ui.DisponibilidadActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name="ui.MisSolicitudesActivity"
+            android:name="ui.MisReservasActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name="ui.NuevaSolicitudActivity"
+            android:name="ui.BuscarParqueoActivity"
             android:screenOrientation="portrait" />
         <activity
             android:name="ui.MenuPrincipalActivity"

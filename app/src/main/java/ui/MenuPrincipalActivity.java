@@ -8,8 +8,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import ues.sicc.R;
+import sv.parqueosv.R;
 
+// Ever Miguel Chicas Hernandez CH13006
+// Oscar Roberto Vides Mendez
+// Proyecto de innovacion - Programacion para dispositivos moviles
 public class MenuPrincipalActivity extends ActividadBase {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +49,7 @@ public class MenuPrincipalActivity extends ActividadBase {
         TextView insignia = text(String.valueOf(opcion), 16, Typeface.BOLD);
         insignia.setTextColor(android.graphics.Color.WHITE);
         insignia.setGravity(android.view.Gravity.CENTER);
-        insignia.setBackground(shape(opcion % 2 == 0 ? COLOR_AZUL : COLOR_ROJO, COLOR_ROJO, 8));
+        insignia.setBackground(shape(opcion % 2 == 0 ? COLOR_PRIMARIO_CLARO : COLOR_ACENTO, COLOR_PRIMARIO, 8));
         LinearLayout.LayoutParams parametrosInsignia = new LinearLayout.LayoutParams(dp(44), dp(44));
         parametrosInsignia.setMargins(0, 0, dp(14), 0);
         insignia.setLayoutParams(parametrosInsignia);

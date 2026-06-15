@@ -5,8 +5,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import ues.sicc.R;
+import sv.parqueosv.R;
 
+// Ever Miguel Chicas Hernandez CH13006
+// Oscar Roberto Vides Mendez
+// Proyecto de innovacion - Programacion para dispositivos moviles
 public class ReportesActivity extends ActividadBase {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -15,60 +18,52 @@ public class ReportesActivity extends ActividadBase {
             return;
         }
         LinearLayout diseno = screen(R.layout.activity_reportes, "Reportes");
-        diseno.addView(button("Solicitudes por usuario/unidad", new View.OnClickListener() {
+        diseno.addView(button("Reservas registradas", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showReportList("Reporte de solicitudes", baseDatos.reporteSolicitudes("", null));
+                showReservationReport();
             }
         }));
-        diseno.addView(button("Solicitudes pendientes", new View.OnClickListener() {
+        diseno.addView(button("Ocupacion por establecimiento", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showReportList("Solicitudes pendientes", baseDatos.reporteSolicitudes("WHERE s.estado=?",
-                        new String[]{ContratoSicc.ESTADO_PENDIENTE}));
-            }
-        }));
-        diseno.addView(button("Capacitaciones aprobadas", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showReportList("Capacitaciones realizadas", baseDatos.reporteSolicitudes("WHERE s.estado=?",
-                        new String[]{ContratoSicc.ESTADO_APROBADA}));
-            }
-        }));
-        diseno.addView(button("Uso de presupuesto por usuario", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showBudgetReport();
+                showOccupancyReport();
             }
         }));
     }
 
-    private void showReportList(String titulo, Cursor cursor) {
-        LinearLayout diseno = screen(R.layout.activity_reportes, titulo);
+    private void showReservationReport() {
+        LinearLayout diseno = screen(R.layout.activity_reportes, "Reservas registradas");
+        Cursor cursor = baseDatos.listarReservas();
         if (!cursor.moveToFirst()) {
-            diseno.addView(text("No hay datos para mostrar.", 15, android.graphics.Typeface.NORMAL));
+            diseno.addView(text("No hay reservas registradas.", 15, android.graphics.Typeface.NORMAL));
         } else {
             do {
-                diseno.addView(card(col(cursor, "idSol") + " - " + col(cursor, "estado"),
-                        "Usuario: " + col(cursor, "usuario") +
-                                "\nUnidad: " + col(cursor, "nombreUnidad") +
-                                "\nCapacitacion: " + col(cursor, "tematica") +
-                                "\nFecha: " + col(cursor, "fecha") +
-                                "\nCosto: $" + money(cursor.getDouble(cursor.getColumnIndex("precio"))),
-                        null, null));
+                LinearLayout elemento = panel();
+                elemento.addView(text("Reserva #" + col(cursor, "idReserva") + " - " + col(cursor, "estadoReserva"),
+                        17, android.graphics.Typeface.BOLD));
+                elemento.addView(statusChip(col(cursor, "estadoReserva")));
+                elemento.addView(text("Usuario: " + col(cursor, "usuario") +
+                        "\nEstablecimiento: " + col(cursor, "establecimiento") +
+                        "\nParqueo: " + col(cursor, "parqueo") +
+                        "\nFecha/hora: " + col(cursor, "fechaHora") +
+                        "\nPrecio: $" + money(cursor.getDouble(cursor.getColumnIndex("precio"))), 14,
+                        android.graphics.Typeface.NORMAL));
+                diseno.addView(elemento);
             } while (cursor.moveToNext());
         }
         cursor.close();
     }
 
-    private void showBudgetReport() {
-        LinearLayout diseno = screen(R.layout.activity_reportes, "Presupuesto por usuario");
-        Cursor cursor = baseDatos.reportePresupuestoPorUsuario();
+    private void showOccupancyReport() {
+        LinearLayout diseno = screen(R.layout.activity_reportes, "Ocupacion");
+        Cursor cursor = baseDatos.reporteOcupacionPorEstablecimiento();
         while (cursor.moveToNext()) {
-            diseno.addView(card(col(cursor, "usuario"),
-                    "Unidad: " + col(cursor, "nombreUnidad") +
-                            "\nUsado: $" + money(cursor.getDouble(cursor.getColumnIndex("usado"))) +
-                            "\nLimite anual: $1000.00",
+            diseno.addView(card(col(cursor, "establecimiento"),
+                    "Total de espacios: " + col(cursor, "total") +
+                            "\nDisponibles: " + col(cursor, "disponibles") +
+                            "\nEn uso: " + col(cursor, "enUso") +
+                            "\nNo disponibles: " + col(cursor, "noDisponibles"),
                     null, null));
         }
         cursor.close();

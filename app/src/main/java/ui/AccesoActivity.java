@@ -9,10 +9,11 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.w3c.dom.Text;
+import sv.parqueosv.R;
 
-import ues.sicc.R;
-
+// Ever Miguel Chicas Hernandez CH13006
+// Oscar Roberto Vides Mendez
+// Proyecto de innovacion - Programacion para dispositivos moviles
 public class AccesoActivity extends ActividadBase {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,8 +28,13 @@ public class AccesoActivity extends ActividadBase {
 
     private void buildScreen() {
         setContentView(R.layout.activity_acceso);
+        TextView titulo = (TextView) findViewById(R.id.txtTituloAcceso);
+        TextView subtitulo = (TextView) findViewById(R.id.txtSubtituloAcceso);
+        titulo.setText("ParqueoSV");
+        subtitulo.setText("Gestion de parqueos inteligentes");
+
         final EditText correo = (EditText) findViewById(R.id.campoCorreo);
-        correo.setText("admin@ues.edu.sv");
+        correo.setText("admin@parqueosv.com");
         final EditText contrasena = (EditText) findViewById(R.id.campoContrasena);
         contrasena.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         contrasena.setText("Admin123");
@@ -50,10 +56,10 @@ public class AccesoActivity extends ActividadBase {
 
         TextView credenciales = (TextView) findViewById(R.id.txtCredenciales);
         credenciales.setText("Credenciales de prueba\n\n" +
-                "Administrador: admin@ues.edu.sv / Admin123\n" +
-                "Jefe de area: jefe@ues.edu.sv / Jefe123\n" +
-                "Docente: solicitante@ues.edu.sv / User123\n" +
-                "Administrativo: administrativo@ues.edu.sv / Administra123\n\n" +
-                "API 25 | SQLite local | Roles y permisos");
+                "Administrador: admin@parqueosv.com / Admin123\n" +
+                "Gerente: gerente@parqueosv.com / Gerente123\n" +
+                "Tecnico: tecnico@parqueosv.com / Tecnico123\n" +
+                "Usuario: usuario@parqueosv.com / User123\n\n" +
+                "SQLite local | Reservas | QR visual | Ruta con Google Maps");
     }
 }

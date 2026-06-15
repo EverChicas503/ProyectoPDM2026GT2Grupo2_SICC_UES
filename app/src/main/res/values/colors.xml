@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ues_rojo">#8A1538</color>
-    <color name="ues_dorado">#C9A227</color>
-    <color name="ues_azul">#243447</color>
-    <color name="borde">#DEE4EC</color>
-    <color name="texto_secundario">#5D6C7D</color>
-    <color name="fondo">#F5F7FA</color>
-    <color name="texto_principal">#1F2933</color>
+    <color name="ues_rojo">#2C333B</color>
+    <color name="ues_dorado">#26A69A</color>
+    <color name="ues_azul">#4A5563</color>
+    <color name="borde">#D5DBE2</color>
+    <color name="texto_secundario">#5B6672</color>
+    <color name="fondo">#EFF2F5</color>
+    <color name="texto_principal">#1E262F</color>
 </resources>

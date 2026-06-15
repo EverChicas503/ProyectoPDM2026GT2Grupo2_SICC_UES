@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'SICC UES'
+rootProject.name = 'ParqueoSV'
 include ':app'

@@ -6,6 +6,9 @@ import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
@@ -19,22 +22,36 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
-import ues.sicc.R;
+import sv.parqueosv.R;
 
+// Ever Miguel Chicas Hernandez CH13006
+// Oscar Roberto Vides Mendez
+// Proyecto de innovacion - Programacion para dispositivos moviles
 public abstract class ActividadBase extends Activity {
     private static final int TIEMPO_INACTIVIDAD_MS = 10 * 60 * 1000;
-    protected static final int COLOR_ROJO = Color.rgb(138, 21, 56);
-    protected static final int COLOR_DORADO = Color.rgb(201, 162, 39);
-    protected static final int COLOR_AZUL = Color.rgb(36, 52, 71);
-    protected static final int COLOR_FONDO = Color.rgb(245, 247, 250);
-    protected static final int COLOR_TEXTO = Color.rgb(31, 41, 51);
-    protected static final int COLOR_SECUNDARIO = Color.rgb(93, 108, 125);
-    protected static final int COLOR_BORDE = Color.rgb(222, 228, 236);
+    protected static final int COLOR_PRIMARIO = Color.rgb(44, 51, 59);
+    protected static final int COLOR_PRIMARIO_CLARO = Color.rgb(74, 85, 99);
+    protected static final int COLOR_ACENTO = Color.rgb(38, 166, 154);
+    protected static final int COLOR_ALERTA = Color.rgb(183, 78, 64);
+    protected static final int COLOR_DORADO = Color.rgb(196, 150, 62);
+    protected static final int COLOR_FONDO = Color.rgb(239, 242, 245);
+    protected static final int COLOR_TEXTO = Color.rgb(30, 38, 47);
+    protected static final int COLOR_SECUNDARIO = Color.rgb(91, 102, 114);
+    protected static final int COLOR_BORDE = Color.rgb(213, 219, 226);
+    protected static final String API_SYNC_URL = "http://192.168.1.23:8080/parqueo_api/sync.php";
 
-    protected ui.BaseDatosSicc baseDatos;
+    protected BaseDatosParqueoSv baseDatos;
     protected GestorSesion sesion;
     private Handler manejador = new Handler();
 
@@ -51,7 +68,7 @@ public abstract class ActividadBase extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        baseDatos = new ui.BaseDatosSicc(this);
+        baseDatos = new BaseDatosParqueoSv(this);
         sesion = new GestorSesion(this);
         baseDatos.getWritableDatabase();
     }
@@ -102,7 +119,7 @@ public abstract class ActividadBase extends Activity {
             vistaTitulo.setText(titulo);
         }
         if (vistaSubtitulo != null) {
-            vistaSubtitulo.setText(sesion.obtenerNombre() + " | " + sesion.obtenerRol() + " | Unidad " + sesion.obtenerIdUnidad());
+            vistaSubtitulo.setText(sesion.obtenerNombre() + " | " + sesion.obtenerRol());
         }
         if (botonMenu != null) {
             botonMenu.setOnClickListener(new View.OnClickListener() {
@@ -147,7 +164,7 @@ public abstract class ActividadBase extends Activity {
 
     protected TextView sectionLabel(String valor) {
         TextView view = text(valor, 13, Typeface.BOLD);
-        view.setTextColor(COLOR_ROJO);
+        view.setTextColor(COLOR_PRIMARIO);
         view.setAllCaps(true);
         view.setPadding(0, dp(14), 0, dp(8));
         return view;
@@ -178,7 +195,7 @@ public abstract class ActividadBase extends Activity {
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setMinHeight(dp(44));
         button.setPadding(dp(14), 0, dp(14), 0);
-        button.setBackground(shape(COLOR_ROJO, COLOR_ROJO, 6));
+        button.setBackground(shape(COLOR_PRIMARIO, COLOR_PRIMARIO, 6));
         button.setOnClickListener(escucha);
         LinearLayout.LayoutParams parametros = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -228,14 +245,14 @@ public abstract class ActividadBase extends Activity {
         etiquetaEstado.setTextColor(Color.WHITE);
         etiquetaEstado.setGravity(Gravity.CENTER);
         int colorEstado = COLOR_SECUNDARIO;
-        if (ui.ContratoSicc.ESTADO_PENDIENTE.equals(estado)) {
+        if (ContratoSv.PARQUEO_DISPONIBLE.equals(estado) || ContratoSv.RESERVA_ACTIVA.equals(estado)) {
+            colorEstado = COLOR_ACENTO;
+        } else if (ContratoSv.PARQUEO_EN_USO.equals(estado)) {
             colorEstado = COLOR_DORADO;
-        } else if (ui.ContratoSicc.ESTADO_APROBADA.equals(estado)) {
-            colorEstado = Color.rgb(45, 125, 77);
-        } else if (ui.ContratoSicc.ESTADO_RECHAZADA.equals(estado)) {
-            colorEstado = Color.rgb(180, 60, 54);
-        } else if (ContratoSicc.ESTADO_CANCELADA.equals(estado)) {
-            colorEstado = COLOR_AZUL;
+        } else if (ContratoSv.PARQUEO_NO_DISPONIBLE.equals(estado) || ContratoSv.RESERVA_CANCELADA.equals(estado)) {
+            colorEstado = COLOR_ALERTA;
+        } else if (ContratoSv.RESERVA_FINALIZADA.equals(estado)) {
+            colorEstado = COLOR_PRIMARIO_CLARO;
         }
         etiquetaEstado.setBackground(shape(colorEstado, colorEstado, 8));
         etiquetaEstado.setPadding(dp(10), dp(4), dp(10), dp(4));
@@ -257,6 +274,21 @@ public abstract class ActividadBase extends Activity {
         Spinner selector = new Spinner(this);
         selector.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, etiquetas));
         selector.setTag(identificadores);
+        selector.setBackground(shape(Color.WHITE, COLOR_BORDE, 8));
+        selector.setPadding(dp(10), dp(6), dp(10), dp(6));
+        return selector;
+    }
+
+    protected Spinner spinnerWithValues(String[] valores) {
+        ArrayList<String> ids = new ArrayList<>();
+        ArrayList<String> etiquetas = new ArrayList<>();
+        for (String valor : valores) {
+            ids.add(valor);
+            etiquetas.add(valor);
+        }
+        Spinner selector = new Spinner(this);
+        selector.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, etiquetas));
+        selector.setTag(ids);
         selector.setBackground(shape(Color.WHITE, COLOR_BORDE, 8));
         selector.setPadding(dp(10), dp(6), dp(10), dp(6));
         return selector;
@@ -305,6 +337,25 @@ public abstract class ActividadBase extends Activity {
         }
     }
 
+    protected double parseDouble(String valor) {
+        try {
+            return Double.parseDouble(valor);
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
+    protected void abrirRuta(double latitud, double longitud) {
+        Uri uri = Uri.parse("google.navigation:q=" + latitud + "," + longitud);
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.setPackage("com.google.android.apps.maps");
+        if (intent.resolveActivity(getPackageManager()) == null) {
+            intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("geo:" + latitud + "," + longitud + "?q=" + latitud + "," + longitud));
+        }
+        startActivity(intent);
+    }
+
     protected void openActivity(Class<?> actividad) {
         startActivity(new Intent(this, actividad));
     }
@@ -318,21 +369,21 @@ public abstract class ActividadBase extends Activity {
 
     protected Class<?> activityForOption(int opcion) {
         switch (opcion) {
-            case ContratoSicc.MENU_NUEVA_SOLICITUD:
-                return NuevaSolicitudActivity.class;
-            case ContratoSicc.MENU_MIS_SOLICITUDES:
-                return MisSolicitudesActivity.class;
-            case ContratoSicc.MENU_APROBACIONES:
-                return AprobacionesActivity.class;
-            case ContratoSicc.MENU_USUARIOS:
+            case ContratoSv.MENU_BUSCAR_PARQUEO:
+                return BuscarParqueoActivity.class;
+            case ContratoSv.MENU_MIS_RESERVAS:
+                return MisReservasActivity.class;
+            case ContratoSv.MENU_DISPONIBILIDAD:
+                return DisponibilidadActivity.class;
+            case ContratoSv.MENU_USUARIOS:
                 return UsuariosActivity.class;
-            case ContratoSicc.MENU_UNIDADES:
-                return UnidadesActivity.class;
-            case ContratoSicc.MENU_CAPACITACIONES:
-                return CapacitacionesActivity.class;
-            case ContratoSicc.MENU_NECESIDADES:
-                return NecesidadesActivity.class;
-            case ContratoSicc.MENU_REPORTES:
+            case ContratoSv.MENU_ESTABLECIMIENTOS:
+                return EstablecimientosActivity.class;
+            case ContratoSv.MENU_PARQUEOS:
+                return ParqueosActivity.class;
+            case ContratoSv.MENU_MAPA_CERCANO:
+                return MapaCercanoActivity.class;
+            case ContratoSv.MENU_REPORTES:
                 return ReportesActivity.class;
             default:
                 return MenuPrincipalActivity.class;
@@ -349,5 +400,51 @@ public abstract class ActividadBase extends Activity {
 
     protected int dp(int valor) {
         return (int) (valor * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    protected boolean hayInternet() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (cm == null) return false;
+        NetworkInfo net = cm.getActiveNetworkInfo();
+        return net != null && net.isConnectedOrConnecting();
+    }
+
+    protected void sincronizarEnLinea(final String accion, final Map<String, String> parametros) {
+        if (!hayInternet()) {
+            Toast.makeText(this, "Sin internet. Cambios guardados solo localmente.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        StringRequest peticion = new StringRequest(Request.Method.POST, API_SYNC_URL,
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        Toast.makeText(ActividadBase.this, "Nube: " + response, Toast.LENGTH_SHORT).show();
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        String mensaje = "No se pudo sincronizar con la nube";
+                        if (error.networkResponse != null) {
+                            mensaje += " (" + error.networkResponse.statusCode + ")";
+                        }
+                        Toast.makeText(ActividadBase.this, mensaje, Toast.LENGTH_SHORT).show();
+                    }
+                }) {
+            @Override
+            protected Map<String, String> getParams() {
+                Map<String, String> datos = new HashMap<>();
+                datos.put("accion", accion);
+                if (parametros != null) {
+                    datos.putAll(parametros);
+                }
+                return datos;
+            }
+        };
+        Volley.newRequestQueue(this).add(peticion);
+    }
+
+    protected Map<String, String> params() {
+        return new HashMap<>();
     }
 }

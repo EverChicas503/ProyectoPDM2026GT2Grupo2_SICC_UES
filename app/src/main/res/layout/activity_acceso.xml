@@ -23,7 +23,7 @@
                 android:id="@+id/txtTituloAcceso"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="SICC UES"
+                android:text="ParqueoSV"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -33,7 +33,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp"
-                android:text="Control de capacitaciones institucional"
+                android:text="Gestion de parqueos inteligentes"
                 android:textColor="#ECF0F5"
                 android:textSize="14sp" />
         </LinearLayout>

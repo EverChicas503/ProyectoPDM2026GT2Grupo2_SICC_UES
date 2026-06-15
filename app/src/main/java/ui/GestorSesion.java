@@ -4,8 +4,11 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 
+// Ever Miguel Chicas Hernandez CH13006
+// Oscar Roberto Vides Mendez
+// Proyecto de innovacion - Programacion para dispositivos moviles
 public class GestorSesion {
-    private static final String NOMBRE_PREFERENCIAS = "sicc_session";
+    private static final String NOMBRE_PREFERENCIAS = "parqueo_sv_session";
     private final SharedPreferences preferencias;
 
     public GestorSesion(Context context) {
@@ -15,9 +18,8 @@ public class GestorSesion {
     public void guardar(Cursor cursor) {
         preferencias.edit()
                 .putString("idUsuario", obtener(cursor, "idUsuario"))
-                .putString("nombreRol", obtener(cursor, "nombreRol"))
-                .putString("idUnidad", obtener(cursor, "idUnidad"))
-                .putString("nombre", obtener(cursor, "nombre") + " " + obtener(cursor, "apellido"))
+                .putString("nombreRol", obtener(cursor, "rol"))
+                .putString("nombre", obtener(cursor, "nombre"))
                 .apply();
     }
 
@@ -35,10 +37,6 @@ public class GestorSesion {
 
     public String obtenerRol() {
         return preferencias.getString("nombreRol", "");
-    }
-
-    public String obtenerIdUnidad() {
-        return preferencias.getString("idUnidad", "");
     }
 
     public String obtenerNombre() {
